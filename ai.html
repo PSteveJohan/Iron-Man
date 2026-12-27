@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stark AI Core</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060913;
+      --panel: #0e1629;
+      --border: rgba(56, 189, 248, 0.32);
+      --cyan: #38bdf8;
+      --gold: #f59e0b;
+      --crimson: #b71c1c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Google Sans', system-ui, sans-serif;
+      background: radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.14), var(--bg) 62%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 24px;
+      background: rgba(10, 16, 30, 0.9);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav a {
+      text-decoration: none;
+      color: #e0f2fe;
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .nav a:hover {
+      background: var(--cyan);
+      color: #061326;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 28px 20px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      flex: 1 1 auto;
+    }
+
+    .core-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .sphere {
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #e0f2fe, #38bdf8 45%, #0369a1 78%, #082f49 100%);
+      box-shadow: 0 0 36px rgba(56, 189, 248, 0.45), inset 0 0 22px rgba(255, 255, 255, 0.35);
+      transition: transform 220ms ease, box-shadow 220ms ease, filter 220ms ease;
+    }
+
+    .sphere.thinking {
+      transform: scale(1.07);
+      box-shadow: 0 0 54px rgba(245, 158, 11, 0.65);
+      filter: hue-rotate(-25deg);
+    }
+
+    .personas {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .persona-btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .persona-btn.active {
+      background: var(--gold);
+      color: #111827;
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+
+    .chat-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      min-height: 300px;
+      max-height: 460px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg {
+      padding: 12px 15px;
+      border-radius: 14px;
+      line-height: 1.55;
+      font-size: 0.94rem;
+      max-width: 85%;
+      white-space: pre-wrap;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: rgba(183, 28, 28, 0.35);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+    }
+
+    .msg.ai {
+      align-self: flex-start;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+    }
+
+    .composer {
+      display: flex;
+      gap: 10px;
+    }
+
+    .composer input {
+      flex: 1 1 auto;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.96rem;
+      outline: none;
+    }
+
+    .composer button {
+      padding: 0 22px;
+      border: none;
+      border-radius: 14px;
+      background: var(--crimson);
+      color: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand">Stark AI Core</h1>
+    <nav class="nav">
+      <a href="index.html">Archive</a>
+      <a href="videos.html">Videos</a>
+      <a href="hud.html">HUD</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="core-stage">
+      <div class="sphere" id="coreSphere" aria-hidden="true"></div>
+      <div class="personas" id="personaBar">
+        <button class="persona-btn active" data-persona="jarvis" type="button">J.A.R.V.I.S.</button>
+        <button class="persona-btn" data-persona="friday" type="button">F.R.I.D.A.Y.</button>
+        <button class="persona-btn" data-persona="ultron" type="button">Ultron</button>
+        <button class="persona-btn" data-persona="vision" type="button">Vision</button>
+      </div>
+    </section>
+
+    <section class="chat-box" id="chatBox">
+      <div class="msg ai">Systems online. Select an AI persona and enter a query.</div>
+    </section>
+
+    <form class="composer" id="chatForm">
+      <input id="chatInput" type="text" placeholder="Ask J.A.R.V.I.S., F.R.I.D.A.Y., Ultron, or Vision..." required />
+      <button type="submit">Send</button>
+    </form>
+  </main>
+
+  <script>
+    const chatBox = document.getElementById("chatBox");
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const coreSphere = document.getElementById("coreSphere");
+    const personaButtons = [...document.querySelectorAll(".persona-btn")];
+
+    let activePersona = "jarvis";
+    const history = [];
+
+    personaButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        personaButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activePersona = btn.dataset.persona;
+      });
+    });
+
+    function appendMessage(role, text) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return div;
+    }
+
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const message = chatInput.value.trim();
+      if (!message) return;
+
+      appendMessage("user", message);
+      chatInput.value = "";
+      coreSphere.classList.add("thinking");
+      const pending = appendMessage("ai", "Processing...");
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ persona: activePersona, message, history })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          pending.textContent = data.error || "Request failed.";
+          return;
+        }
+        pending.textContent = data.reply;
+        history.push({ role: "user", text: message }, { role: "assistant", text: data.reply });
+      } catch {
+        pending.textContent = "Network error reaching /api/chat.";
+      } finally {
+        coreSphere.classList.remove("thinking");
+      }
+    });
+  </script>
+</body>
+</html>
