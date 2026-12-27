@@ -6,7 +6,8 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__, static_folder=BASE_DIR, static_url_path="")
 
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "").strip()
-GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile").strip()
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b").strip()
+GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 PERSONAS = {
     "jarvis": (
@@ -26,6 +27,25 @@ PERSONAS = {
         "Offer balanced, insightful answers."
     ),
 }
+
+
+def _extract_reply_text(payload: dict) -> str:
+    choices = payload.get("choices") or []
+    if not choices:
+        return ""
+    msg = choices[0].get("message") or {}
+    content = msg.get("content")
+    if isinstance(content, str) and content.strip():
+        return content.strip()
+    if isinstance(content, list):
+        parts = []
+        for item in content:
+            if isinstance(item, dict) and item.get("type") == "text":
+                parts.append(str(item.get("text", "")))
+        joined = "".join(parts).strip()
+        if joined:
+            return joined
+    return ""
 
 
 @app.get("/health")
@@ -75,7 +95,7 @@ def chat():
 
     try:
         resp = requests.post(
-            "https://api.groq.com/openai/v1/chat/completions",
+            GROQ_CHAT_URL,
             headers={
                 "Authorization": f"Bearer {GROQ_API_KEY}",
                 "Content-Type": "application/json",
@@ -86,15 +106,18 @@ def chat():
                 "temperature": 0.7,
                 "max_tokens": 800,
             },
-            timeout=30,
+            timeout=45,
         )
-        resp.raise_for_status()
+        if not resp.ok:
+            return jsonify({
+                "error": f"Groq API error ({resp.status_code}): {resp.text[:400]}"
+            }), 502
+
         result = resp.json()
-        choices = result.get("choices") or []
-        reply = (((choices[0].get("message") or {}).get("content")) or "").strip() if choices else ""
+        reply = _extract_reply_text(result)
         if not reply:
             return jsonify({"error": "Empty response from Groq."}), 502
-        return jsonify({"reply": reply, "persona": persona_key})
+        return jsonify({"reply": reply, "persona": persona_key, "model": GROQ_MODEL})
     except requests.RequestException as exc:
         return jsonify({"error": f"Upstream Groq request failed: {exc}"}), 502
 
